@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseCraft - Dev & Design Courses</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col justify-between">
+
+  <!-- Header / Navbar -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <i data-lucide="code-2" class="text-indigo-400 w-7 h-7"></i>
+        <span class="text-xl font-bold tracking-tight text-white">Course<span class="text-indigo-400">Craft</span></span>
+      </div>
+      
+      <button onclick="toggleCart()" class="relative p-2 bg-slate-800 rounded-lg hover:bg-slate-700 transition">
+        <i data-lucide="shopping-cart" class="w-6 h-6 text-slate-200"></i>
+        <span id="cart-badge" class="hidden absolute -top-1.5 -right-1.5 bg-indigo-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="py-12 px-4 text-center bg-gradient-to-b from-slate-900 via-indigo-950/20 to-slate-900">
+    <h1 class="text-3xl md:text-5xl font-extrabold text-white mb-3">
+      প্রফেশনাল ওয়েব ডেভেলপমেন্ট কোর্স
+    </h1>
+    <p class="text-slate-400 max-w-xl mx-auto text-sm md:text-base">
+      জিরো থেকে অ্যাডভান্সড লেভেলের সম্পূর্ণ প্র্যাক্টিক্যাল কোর্সসমূহ। আজই এনরোল করুন।
+    </p>
+
+    <!-- Filter Buttons -->
+    <div class="mt-8 flex justify-center gap-2 flex-wrap" id="filter-container">
+      <button onclick="filterCourses('all')" class="filter-btn active px-4 py-1.5 text-sm rounded-full bg-indigo-600 text-white font-medium">All</button>
+      <button onclick="filterCourses('Frontend')" class="filter-btn px-4 py-1.5 text-sm rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700">Frontend</button>
+      <button onclick="filterCourses('Backend')" class="filter-btn px-4 py-1.5 text-sm rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700">Backend</button>
+      <button onclick="filterCourses('Fullstack')" class="filter-btn px-4 py-1.5 text-sm rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700">Fullstack</button>
+    </div>
+  </section>
+
+  <!-- Main Course Grid -->
+  <main class="max-w-6xl mx-auto px-4 pb-16 w-full">
+    <div id="course-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Courses Render Dynamically via JS -->
+    </div>
+  </main>
+
+  <!-- Cart Drawer (Off-canvas) -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 transform translate-x-full transition-transform duration-300 ease-in-out">
+    <!-- Backdrop -->
+    <div onclick="toggleCart()" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    
+    <!-- Drawer Content -->
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-slate-850 bg-slate-900 border-l border-slate-800 p-6 flex flex-col justify-between shadow-2xl">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+          <h2 class="text-lg font-bold flex items-center gap-2 text-white">
+            <i data-lucide="shopping-bag" class="w-5 h-5 text-indigo-400"></i> আপনার কার্ট
+          </h2>
+          <button onclick="toggleCart()" class="p-1 hover:bg-slate-800 rounded-lg text-slate-400">
+            <i data-lucide="x" class="w-6 h-6"></i>
+          </button>
+        </div>
+
+        <!-- Cart Item List -->
+        <div id="cart-items" class="mt-4 space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+          <!-- Cart Items Dynamic Render -->
+        </div>
+      </div>
+
+      <!-- Checkout / Summary Area -->
+      <div class="border-t border-slate-800 pt-4 mt-6">
+        <div class="flex justify-between items-center text-slate-400 text-sm mb-1">
+          <span>মোট কোর্স:</span>
+          <span id="summary-count">0 টি</span>
+        </div>
+        <div class="flex justify-between items-center text-white font-bold text-lg mb-4">
+          <span>সর্বমোট মূল্য:</span>
+          <span id="summary-total" class="text-indigo-400">₹0</span>
+        </div>
+        <button onclick="handleCheckout()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-lg flex items-center justify-center gap-2 transition">
+          <i data-lucide="zap" class="w-4 h-4"></i> এখনই চেকআউট করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    © 2026 CourseCraft. All rights reserved. Screen-recorded for Web Dev Tutorial.
+  </footer>
+
+  <!-- Core JavaScript Logic -->
+  <script>
+    // 1. Data Source (Courses)
+    const courses = [
+      {
+        id: 1,
+        title: "Complete Modern JavaScript Mastery",
+        category: "Frontend",
+        price: 999,
+        originalPrice: 2499,
+        rating: 4.9,
+        badge: "Bestseller",
+        image: "https://images.unsplash.com/photo-1579468118864-ddb5ea29b1b6?w=600&auto=format&fit=crop&q=80"
+      },
+      {
+        id: 2,
+        title: "Tailwind CSS & Responsive UI/UX",
+        category: "Frontend",
+        price: 799,
+        originalPrice: 1599,
+        rating: 4.8,
+        badge: "Hot",
+        image: "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=600&auto=format&fit=crop&q=80"
+      },
+      {
+        id: 3,
+        title: "Node.js & Express REST API Backend",
+        category: "Backend",
+        price: 1299,
+        originalPrice: 2999,
+        rating: 4.9,
+        badge: "Popular",
+        image: "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=600&auto=format&fit=crop&q=80"
+      },
+      {
+        id: 4,
+        title: "Fullstack E-Commerce Development (MERN)",
+        category: "Fullstack",
+        price: 1999,
+        originalPrice: 4999,
+        rating: 5.0,
+        badge: "Exclusive",
+        image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&auto=format&fit=crop&q=80"
+      }
+    ];
+
+    let cart = [];
+
+    // 2. Render Courses
+    function renderCourses(list) {
+      const grid = document.getElementById("course-grid");
+      grid.innerHTML = list.map(c => `
+        <div class="bg-slate-800/80 border border-slate-700/60 rounded-xl overflow-hidden shadow-lg flex flex-col justify-between hover:border-indigo-500/50 transition duration-300">
+          <div>
+            <div class="relative h-44 overflow-hidden">
+              <img src="${c.image}" alt="${c.title}" class="w-full h-full object-cover" />
+              <span class="absolute top-3 left-3 bg-indigo-600 text-white text-[11px] font-semibold px-2 py-0.5 rounded">
+                ${c.badge}
+              </span>
+            </div>
+            <div class="p-4">
+              <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+                <span class="bg-slate-700 px-2 py-0.5 rounded text-indigo-300">${c.category}</span>
+                <span class="flex items-center text-amber-400"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 mr-1"></i>${c.rating}</span>
+              </div>
+              <h3 class="font-bold text-white text-base leading-snug line-clamp-2">${c.title}</h3>
+            </div>
+          </div>
+          
+          <div class="p-4 pt-0">
+            <div class="flex items-baseline gap-2 mb-3">
+              <span class="text-xl font-extrabold text-white">₹${c.price}</span>
+              <span class="text-xs line-through text-slate-500">₹${c.originalPrice}</span>
+            </div>
+            <button onclick="addToCart(${c.id})" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold py-2 rounded-lg flex items-center justify-center gap-2 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i> কার্টে যোগ করুন
+            </button>
+          </div>
+        </div>
+      `).join("");
+      lucide.createIcons();
+    }
+
+    // 3. Filter Logic
+    function filterCourses(category) {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.className = "filter-btn px-4 py-1.5 text-sm rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700";
+      });
+      event.target.className = "filter-btn active px-4 py-1.5 text-sm rounded-full bg-indigo-600 text-white font-medium";
+
+      if (category === "all") {
+        renderCourses(courses);
+      } else {
+        const filtered = courses.filter(c => c.category === category);
+        renderCourses(filtered);
+      }
+    }
+
+    // 4. Cart Operations
+    function addToCart(courseId) {
+      const exists = cart.find(item => item.id === courseId);
+      if (exists) {
+        alert("কোর্সটি ইতোমধ্যে কার্টে যোগ করা হয়েছে!");
+        return;
+      }
+      const item = courses.find(c => c.id === courseId);
+      cart.push(item);
+      updateCartUI();
+    }
+
+    function removeFromCart(courseId) {
+      cart = cart.filter(item => item.id !== courseId);
+      updateCartUI();
+    }
+
+    function toggleCart() {
+      const drawer = document.getElementById("cart-drawer");
+      drawer.classList.toggle("translate-x-full");
+    }
+
+    function updateCartUI() {
+      const cartList = document.getElementById("cart-items");
+      const badge = document.getElementById("cart-badge");
+      const summaryCount = document.getElementById("summary-count");
+      const summaryTotal = document.getElementById("summary-total");
+
+      // Badge Update
+      badge.textContent = cart.length;
+      badge.classList.toggle("hidden", cart.length === 0);
+
+      // List Render
+      if (cart.length === 0) {
+        cartList.innerHTML = `<p class="text-slate-500 text-center py-8 text-sm">আপনার কার্ট খালি রয়েছে</p>`;
+      } else {
+        cartList.innerHTML = cart.map(item => `
+          <div class="flex items-center justify-between bg-slate-800/60 p-3 rounded-lg border border-slate-700">
+            <div>
+              <h4 class="text-sm font-semibold text-white line-clamp-1">${item.title}</h4>
+              <span class="text-xs text-indigo-400 font-bold">₹${item.price}</span>
+            </div>
+            <button onclick="removeFromCart(${item.id})" class="text-slate-400 hover:text-red-400 transition p-1">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        `).join("");
+      }
+
+      // Summary
+      const total = cart.reduce((acc, curr) => acc + curr.price, 0);
+      summaryCount.textContent = `${cart.length} টি`;
+      summaryTotal.textContent = `₹${total}`;
+
+      lucide.createIcons();
+    }
+
+    // 5. Checkout
+    function handleCheckout() {
+      if (cart.length === 0) {
+        alert("আপনার কার্টে কোনো কোর্স নেই!");
+        return;
+      }
+      alert(`অর্ডার সফল! মোট বিল: ₹${cart.reduce((a, b) => a + b.price, 0)}\nধন্যবাদ এনরোল করার জন্য।`);
+      cart = [];
+      updateCartUI();
+      toggleCart();
+    }
+
+    // Initial Load
+    renderCourses(courses);
+    updateCartUI();
+  </script>
+</body>
+</html>
